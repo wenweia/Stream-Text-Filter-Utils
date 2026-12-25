@@ -1,0 +1,12 @@
+{
+	"required": true,
+	"package": "net.wenweia.wynn.stfu.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"client": [
+		"ChatComponentMixin",
+		"EntityRenderDispatcherMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

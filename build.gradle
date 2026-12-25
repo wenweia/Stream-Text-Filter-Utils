@@ -1,0 +1,141 @@
+plugins {
+	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
+	id 'com.diffplug.spotless' version "${spotless_version}"
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+	archivesName = project.archives_base_name
+}
+
+repositories {
+	// Wynntils and Mod Menu come from Modrinth's Maven, and nothing else does.
+	exclusiveContent {
+		forRepository {
+			maven {
+				name = 'Modrinth'
+				url = 'https://api.modrinth.com/maven'
+			}
+		}
+		filter {
+			includeGroup 'maven.modrinth'
+		}
+	}
+
+	// Spotless resolves google-java-format from here.
+	mavenCentral()
+}
+
+loom {
+	// In production, Fabric Loader orders mods by id, so STFU's entrypoint runs before Wynntils'
+	// and finds its event bus still null. Dev launches shuffle the order unless this is set, which
+	// would hide a listener registered too early.
+	runs {
+		client {
+			vmArg "-Dfabric.debug.disableModShuffle=true"
+		}
+	}
+}
+
+// Tests get Wynntils remapped too, through modTestImplementation.
+loom.createRemapConfigurations(sourceSets.test)
+
+dependencies {
+	// Minecraft 1.21.11 ships obfuscated: the source uses Mojang's names, and the jar is remapped.
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	mappings loom.officialMojangMappings()
+	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	// Players install Wynntils themselves, so it never goes in the jar. modLocalRuntime puts it on
+	// the classpath of dev runs, and modTestImplementation on that of tests.
+	modCompileOnly "maven.modrinth:wynntils:${project.wynntils_version}"
+	modLocalRuntime "maven.modrinth:wynntils:${project.wynntils_version}"
+
+	// Optional at run time: only ModMenuIntegration uses it, and only Mod Menu loads that class.
+	modCompileOnly "maven.modrinth:modmenu:${project.modmenu_version}"
+
+	// Fabric's JUnit launcher loads the mods and applies their mixins and access changes, which
+	// Wynntils' text classes need. It does not start the game or run any mod's entrypoint.
+	testImplementation "net.fabricmc:fabric-loader-junit:${project.loader_version}"
+	modTestImplementation "maven.modrinth:wynntils:${project.wynntils_version}"
+}
+
+processResources {
+	inputs.property "version", project.version
+
+	filesMatching("fabric.mod.json") {
+		// Without this, a \n in the description becomes a real line break, which JSON forbids.
+		expand("version": inputs.properties.version) { escapeBackslash = true }
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 21
+
+	// Chat patterns hold '§' and private-use glyphs, so the encoding is pinned.
+	it.options.encoding = 'UTF-8'
+}
+
+// Finished code that waits for a decision by Wynncraft, as AutoReply explains. Only the tests
+// compile it, so it never gets into the jar.
+sourceSets {
+	test {
+		java {
+			srcDir 'src/stash/java'
+		}
+	}
+}
+
+java {
+	sourceCompatibility = JavaVersion.VERSION_21
+	targetCompatibility = JavaVersion.VERSION_21
+}
+
+// `./gradlew spotlessApply` formats, and `check` (so `build`) runs `spotlessCheck`.
+spotless {
+	encoding 'UTF-8'
+	lineEndings = com.diffplug.spotless.LineEnding.UNIX
+
+	java {
+		target 'src/*/java/**/*.java'
+		googleJavaFormat("${google_java_format_version}")
+				.aosp()
+				.formatJavadoc(false)
+				.reflowLongStrings(false)
+	}
+}
+
+test {
+	useJUnitPlatform()
+
+	// Fabric Loader writes a logs and a mods folder where it runs.
+	def runFolder = layout.buildDirectory.dir('testRun').get().asFile
+	workingDir = runFolder
+	doFirst { runFolder.mkdirs() }
+
+	// LogReplayTest reads the real chat logs in these folders, and is skipped without them:
+	//   ./gradlew test --tests '*LogReplayTest' '-PstfuLogs=<folder>;<folder>'
+	// The separator is ':' outside Windows.
+	def logs = findProperty('stfuLogs')
+	if (logs) {
+		systemProperty 'stfu.logs', logs
+		testLogging.showStandardStreams = true
+		outputs.upToDateWhen { false }
+	}
+
+	testLogging {
+		events 'skipped', 'failed'
+		exceptionFormat = 'full'
+	}
+}
+
+jar {
+	inputs.property "archivesName", project.base.archivesName
+
+	from("LICENSE") {
+		rename { "${it}_${inputs.properties.archivesName}"}
+	}
+}

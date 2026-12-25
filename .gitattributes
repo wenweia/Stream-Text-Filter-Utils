@@ -1,2 +1,9 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# The Linux start script needs LF, and the Windows one CRLF.
+/gradlew        text eol=lf
+*.bat           text eol=crlf
+
+# Spotless checks for LF, so Java sources are LF on every platform.
+*.java          text eol=lf

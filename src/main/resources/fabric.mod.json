@@ -1,0 +1,42 @@
+{
+	"schemaVersion": 1,
+	"id": "wynn-stfu",
+	"version": "${version}",
+	"name": "Stream Text Filter Utils",
+	"description": "A noise reduction utility offering Wynncraft's Media players some peace and quiet\n\nConfigurably hides chat messages, direct messages, and other noise while you record or stream on Wynn. Type /stfu to toggle these filters on, /stfu a second time to toggle them off, and /stfu config to change what exactly gets hidden.",
+	"authors": [
+		"Wenweia"
+	],
+	"contact": {
+		"homepage": "https://github.com/wenweia/Stream-Text-Filter-Utils"
+	},
+	"license": "MPL-2.0",
+	"icon": "assets/wynn-stfu/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"net.wenweia.wynn.stfu.Stfu"
+		],
+		"preLaunch": [
+			"net.wenweia.wynn.stfu.integrations.settings.EarlyCheck"
+		],
+		"modmenu": [
+			"net.wenweia.wynn.stfu.ui.ModMenuIntegration"
+		]
+	},
+	"mixins": [
+		"wynn-stfu.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.18.4",
+		"minecraft": "~1.21.11",
+		"java": ">=21",
+		"fabric-api": "*",
+		"wynntils": ">=4.2.12"
+	},
+	"suggests": {
+		"modmenu": "*",
+		"skin_overrides": "*",
+		"streamhider": "*"
+	}
+}

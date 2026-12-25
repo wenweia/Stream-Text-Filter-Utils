@@ -22,3 +22,16 @@
 # virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
 hs_err_pid*
 replay_pid*
+*.code-workspace
+
+# docs, scratch, and ephemeral.
+.*/
+
+# The rules above would hide these two, which the build needs.
+!.github/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Gradle and the game's dev runs
+build/
+bin/
+run/
