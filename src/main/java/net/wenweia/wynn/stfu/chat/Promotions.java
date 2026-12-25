@@ -26,7 +26,7 @@ final class Promotions {
     private static String links(ChatLine line) {
         StringBuilder links = new StringBuilder();
         line.component()
-                .visit(
+                .visitWithoutResult(
                         (style, part) -> {
                             if (style.getClickEvent() instanceof ClickEvent.OpenUrl link) {
                                 links.append(' ').append(link.uri());

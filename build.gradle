@@ -1,5 +1,5 @@
 plugins {
-	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
 	id 'com.diffplug.spotless' version "${spotless_version}"
 }
 
@@ -39,28 +39,24 @@ loom {
 	}
 }
 
-// Tests get Wynntils remapped too, through modTestImplementation.
-loom.createRemapConfigurations(sourceSets.test)
-
 dependencies {
-	// Minecraft 1.21.11 ships obfuscated: the source uses Mojang's names, and the jar is remapped.
+	// Minecraft ships unobfuscated from 26.1, so there are no mappings and nothing is remapped.
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	mappings loom.officialMojangMappings()
-	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
-	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 
-	// Players install Wynntils themselves, so it never goes in the jar. modLocalRuntime puts it on
-	// the classpath of dev runs, and modTestImplementation on that of tests.
-	modCompileOnly "maven.modrinth:wynntils:${project.wynntils_version}"
-	modLocalRuntime "maven.modrinth:wynntils:${project.wynntils_version}"
+	// Players install Wynntils themselves, so it never goes in the jar. localRuntime puts it on the
+	// classpath of dev runs and tests.
+	compileOnly "maven.modrinth:wynntils:${project.wynntils_version}"
+	localRuntime "maven.modrinth:wynntils:${project.wynntils_version}"
 
 	// Optional at run time: only ModMenuIntegration uses it, and only Mod Menu loads that class.
-	modCompileOnly "maven.modrinth:modmenu:${project.modmenu_version}"
+	compileOnly "maven.modrinth:modmenu:${project.modmenu_version}"
 
 	// Fabric's JUnit launcher loads the mods and applies their mixins and access changes, which
 	// Wynntils' text classes need. It does not start the game or run any mod's entrypoint.
 	testImplementation "net.fabricmc:fabric-loader-junit:${project.loader_version}"
-	modTestImplementation "maven.modrinth:wynntils:${project.wynntils_version}"
+	testImplementation "maven.modrinth:wynntils:${project.wynntils_version}"
 }
 
 processResources {
@@ -73,7 +69,7 @@ processResources {
 }
 
 tasks.withType(JavaCompile).configureEach {
-	it.options.release = 21
+	it.options.release = 25
 
 	// Chat patterns hold '§' and private-use glyphs, so the encoding is pinned.
 	it.options.encoding = 'UTF-8'
@@ -90,8 +86,8 @@ sourceSets {
 }
 
 java {
-	sourceCompatibility = JavaVersion.VERSION_21
-	targetCompatibility = JavaVersion.VERSION_21
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
 }
 
 // `./gradlew spotlessApply` formats, and `check` (so `build`) runs `spotlessCheck`.

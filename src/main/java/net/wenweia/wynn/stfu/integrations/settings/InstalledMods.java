@@ -155,7 +155,10 @@ public final class InstalledMods implements OtherMods {
         return verb + Character.toUpperCase(setting.charAt(0)) + setting.substring(1);
     }
 
-    /** A yes-or-no setting of Wynncraft Hide Pets, which keeps them with Cloth Config. */
+    /**
+     * A yes-or-no setting of Wynncraft Hide Pets, which keeps them with Cloth Config. There was no
+     * version of it for Minecraft 26.4 yet, so this goes by the one for 1.21.11.
+     */
     private record HidePetsOption(String name) implements Setting {
 
         private static Object callHolder(String method) {

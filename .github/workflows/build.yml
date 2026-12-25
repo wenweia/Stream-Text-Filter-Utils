@@ -20,7 +20,6 @@ jobs:
       - name: setup jdk
         uses: actions/setup-java@v4
         with:
-          # Loom runs on 25. build.gradle compiles for 21, which Minecraft 1.21.11 runs on.
           java-version: '25'
           distribution: 'microsoft'
       - name: make gradle wrapper executable

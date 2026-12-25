@@ -23,6 +23,7 @@ abstract class EntityRenderDispatcherMixin {
             double cameraX,
             double cameraY,
             double cameraZ,
+            float partialTicks,
             CallbackInfoReturnable<Boolean> cir) {
         if (PlayerHider.hides(entity)) cir.setReturnValue(false);
     }

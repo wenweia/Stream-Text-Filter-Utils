@@ -2,7 +2,7 @@
 
 ​	**STFU is a client-side Fabric mod for [Wynncraft](https://wynncraft.com), intended for use by Media players. It configurably removes chat noise and other distractions from your screen, so you can stream and record in peace.**
 
-​	This particular version is designed for Wynntils 4.2.X running on Fabric 1.21.11, with three required dependencies: [Wynntils](https://modrinth.com/mod/wynntils) itself, alongside [Mod Menu](https://modrinth.com/mod/modmenu) and [Fabric-API](https://modrinth.com/mod/fabric-api). It will automatically integrate with other supported Wynn mods (i.e. other wynnmods and your guild's mod) if they are encountered.
+​	This particular version is designed for Wynntils 5.X.X running on Fabric 26.4, with three required dependencies: [Wynntils](https://modrinth.com/mod/wynntils) itself, alongside [Mod Menu](https://modrinth.com/mod/modmenu) and [Fabric-API](https://modrinth.com/mod/fabric-api). It will automatically integrate with other supported Wynn mods (i.e. other wynnmods and your guild's mod) if they are encountered.
 
 ​	Additional features can be enabled by installing three optional soft dependencies: [Wynncraft Hide Pets](https://modrinth.com/mod/wynncraft-hide-pets), which handles hiding pet-related distractions; [Skin Overrides](https://modrinth.com/mod/skin-overrides), which handles the visual side of hiding on an alt in lieu of your main, and [Stream Hider](https://modrinth.com/mod/stream-hider), which handles the chat side of playing on an alt in lieu of your main. The latter (Stream Hider) depends on [OneConfig](https://modrinth.com/mod/oneconfig), [PolyCompose](https://modrinth.com/mod/polycompose), and [Fabric Language Kotlin](https://modrinth.com/mod/fabric-language-kotlin).
 

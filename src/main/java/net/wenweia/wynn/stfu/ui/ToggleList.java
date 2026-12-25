@@ -6,7 +6,7 @@ import java.util.function.Supplier;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
@@ -33,12 +33,6 @@ final class ToggleList extends ContainerObjectSelectionList<ToggleList.Entry> {
 
     private final StfuConfig config = StfuConfig.current();
     private final Font font;
-
-    /** What this frame is drawn with, which the widgets in the entries need too. */
-    private int mouseX;
-
-    private int mouseY;
-    private float partialTick;
 
     ToggleList(Minecraft minecraft, Font font, int width, HeaderAndFooterLayout layout) {
         super(minecraft, width, layout.getContentHeight(), layout.getHeaderHeight(), ENTRY_HEIGHT);
@@ -108,16 +102,15 @@ final class ToggleList extends ContainerObjectSelectionList<ToggleList.Entry> {
     }
 
     @Override
-    public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        this.mouseX = mouseX;
-        this.mouseY = mouseY;
-        this.partialTick = partialTick;
-        super.renderWidget(graphics, mouseX, mouseY, partialTick);
+    public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        super.extractWidgetRenderState(graphics);
         Entry hovered = getHovered();
         String tooltip = hovered == null ? null : hovered.tooltip();
         if (tooltip != null) {
             graphics.setTooltipForNextFrame(
-                    font.split(Component.literal(tooltip), TOOLTIP_WIDTH), mouseX, mouseY);
+                    font.split(Component.literal(tooltip), TOOLTIP_WIDTH),
+                    graphics.mouseX(),
+                    graphics.mouseY());
         }
     }
 
@@ -155,8 +148,9 @@ final class ToggleList extends ContainerObjectSelectionList<ToggleList.Entry> {
             return widget() == null ? List.of() : List.of(widget());
         }
 
-        final void drawText(GuiGraphics graphics, String text, int indent, ChatFormatting colour) {
-            graphics.drawString(
+        final void drawText(
+                GuiGraphicsExtractor graphics, String text, int indent, ChatFormatting colour) {
+            graphics.text(
                     font,
                     Component.literal(text).withStyle(colour),
                     getContentX() + indent,
@@ -164,11 +158,11 @@ final class ToggleList extends ContainerObjectSelectionList<ToggleList.Entry> {
                     -1);
         }
 
-        final void drawWidget(GuiGraphics graphics) {
+        final void drawWidget(GuiGraphicsExtractor graphics) {
             AbstractWidget widget = widget();
             if (widget == null) return;
             widget.setPosition(getContentRight() - widget.getWidth(), getContentY());
-            widget.render(graphics, mouseX, mouseY, partialTick);
+            widget.extractRenderState(graphics);
         }
     }
 
@@ -197,7 +191,7 @@ final class ToggleList extends ContainerObjectSelectionList<ToggleList.Entry> {
         }
 
         final void drawLabelAndButton(
-                GuiGraphics graphics, String label, int indent, ChatFormatting colour) {
+                GuiGraphicsExtractor graphics, String label, int indent, ChatFormatting colour) {
             drawText(graphics, label, indent, colour);
             drawButton(graphics);
         }
@@ -207,7 +201,7 @@ final class ToggleList extends ContainerObjectSelectionList<ToggleList.Entry> {
             return false;
         }
 
-        final void drawButton(GuiGraphics graphics) {
+        final void drawButton(GuiGraphicsExtractor graphics) {
             button.setMessage(stateText(state()));
             button.active = !locked();
             drawWidget(graphics);
@@ -253,15 +247,13 @@ final class ToggleList extends ContainerObjectSelectionList<ToggleList.Entry> {
         }
 
         @Override
-        public void renderContent(
-                GuiGraphics graphics, int mouseX, int mouseY, boolean hovered, float a) {
+        public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
             MutableComponent text =
                     Component.literal("— " + group.label + " —")
                             .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD);
             // Centred in the space the button leaves, so a long heading never runs under it.
             int right = getContentRight() - (group.clickable() ? BUTTON_WIDTH : 0);
-            graphics.drawCenteredString(
-                    font, text, (getContentX() + right) / 2, getContentY() + 6, -1);
+            graphics.centeredText(font, text, (getContentX() + right) / 2, getContentY() + 6, -1);
             if (group.clickable()) drawButton(graphics);
         }
     }
@@ -274,8 +266,7 @@ final class ToggleList extends ContainerObjectSelectionList<ToggleList.Entry> {
         }
 
         @Override
-        public void renderContent(
-                GuiGraphics graphics, int mouseX, int mouseY, boolean hovered, float a) {
+        public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
             drawLabelAndButton(graphics, group.label, 0, ChatFormatting.WHITE);
         }
     }
@@ -311,8 +302,7 @@ final class ToggleList extends ContainerObjectSelectionList<ToggleList.Entry> {
         }
 
         @Override
-        public void renderContent(
-                GuiGraphics graphics, int mouseX, int mouseY, boolean hovered, float a) {
+        public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
             drawLabelAndButton(
                     graphics,
                     row.label,
@@ -364,8 +354,7 @@ final class ToggleList extends ContainerObjectSelectionList<ToggleList.Entry> {
         }
 
         @Override
-        public void renderContent(
-                GuiGraphics graphics, int mouseX, int mouseY, boolean hovered, float a) {
+        public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
             String note = lock.get();
             box.active = note == null;
             box.setEditable(note == null);

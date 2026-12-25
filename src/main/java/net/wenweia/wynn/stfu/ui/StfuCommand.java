@@ -2,8 +2,8 @@ package net.wenweia.wynn.stfu.ui;
 
 import com.wynntils.core.components.Managers;
 import com.wynntils.utils.mc.McUtils;
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.network.chat.Component;
@@ -21,10 +21,10 @@ public final class StfuCommand {
         ClientCommandRegistrationCallback.EVENT.register(
                 (dispatcher, buildContext) ->
                         dispatcher.register(
-                                ClientCommandManager.literal("stfu")
+                                ClientCommands.literal("stfu")
                                         .executes(context -> flip())
                                         .then(
-                                                ClientCommandManager.literal("config")
+                                                ClientCommands.literal("config")
                                                         .executes(context -> openSettings()))));
     }
 

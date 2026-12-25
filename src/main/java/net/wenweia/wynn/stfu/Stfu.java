@@ -116,7 +116,7 @@ public final class Stfu implements ClientModInitializer {
                         allowList::exempts,
                         // The place for AutoReply, which waits in src/stash.
                         message -> {},
-                        line -> McUtils.getChat().addMessage(line.component())));
+                        line -> McUtils.getChat().addClientSystemMessage(line.component())));
         WynntilsMod.registerEventListener(new LateGate(hooks::classify, allowList::exempts));
 
         onTick("Finding your guild's members", rosters::tick);
